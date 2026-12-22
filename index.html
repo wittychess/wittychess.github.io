@@ -2058,13 +2058,21 @@
           pushSlide([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
           pushJumps(knightJumps);
         } else if (p.type === 'k') {
-          var canDecree = (p.color === 'w' && perks.royalDecree && !isInCheck(b, 'w'));
+          var canDecree = (p.color === 'w' && perks.royalDecree);
           for (var kr2 = -1; kr2 <= 1; kr2++) for (var kc2 = -1; kc2 <= 1; kc2++) {
             if (!kr2 && !kc2) continue;
             var nr = r + kr2, nc = c + kc2;
             if (inBounds(nr, nc)) {
               var t = b[nr][nc];
-              if (!t || (t.color === opp && t.type !== 'k' && (opp === 'w' || canDecree))) moves.push({ r: nr, c: nc });
+              if (!t) {
+                moves.push({ r: nr, c: nc });
+              } else if (t.color === opp && t.type !== 'k') {
+                // Allow White King to capture attacking/unprotected Black non-King pieces
+                // even when currently in check, while legalMovesFor still blocks defended squares.
+                if (opp === 'w' || canDecree || isInCheck(b, p.color)) {
+                  moves.push({ r: nr, c: nc });
+                }
+              }
             }
           }
           var homeRow = p.color === 'w' ? 7 : 0;
